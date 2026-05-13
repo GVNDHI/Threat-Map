@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-color: #f8fafc;
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --text-color: #0f172a;
+    --text-muted: #475569;
+    --accent-green: #86efac;
+    --accent-blue: #93c5fd;
+    --accent-red: #fca5a5;
+    --glow-color: rgba(134, 239, 172, 0.2);
+    --grid-color: rgba(147, 197, 253, 0.2);
+    --border-color: rgba(148, 163, 184, 0.3);
+  }
+
+  .dark {
+    --bg-color: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.85);
+    --text-color: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent-green: #4ade80;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --glow-color: rgba(74, 222, 128, 0.15);
+    --grid-color: rgba(96, 165, 250, 0.1);
+    --border-color: rgba(51, 65, 85, 0.6);
+  }
+
+  body {
+    @apply text-[var(--text-color)] transition-colors duration-500 ease-in-out;
+    background: var(--bg-color);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .dark body {
+    background: #0f172a;
+  }
+}
+
+/* Animated Grid Background */
+.animated-grid-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-size: 50px 50px;
+  background-image: 
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  opacity: 0;
+  animation: gridFadeIn 2s ease-out forwards 0.5s;
+}
+
+.animated-grid-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, var(--glow-color) 0%, transparent 60%);
+  opacity: 0;
+  animation: glowFadeIn 2s ease-out forwards 2s;
+  pointer-events: none;
+}
+
+@keyframes gridFadeIn {
+  from { opacity: 0; transform: scale(1.05); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes glowFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+  @apply fixed top-6 right-6 p-3 rounded-full bg-[var(--card-bg)] border border-[var(--border-color)] shadow-lg backdrop-blur-md cursor-pointer transition-all duration-300 z-50 hover:shadow-xl hover:scale-110 active:scale-95;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
