@@ -1,16 +1,98 @@
-# React + Vite
+# 🛡️ Threat Intelligence Map
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Kaspersky-style live cybersecurity threat visualization powered by Flask + React.
 
-Currently, two official plugins are available:
+## Quick Start
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### 1. Backend (Flask)
 
-## React Compiler
+```bash
+cd server
+pip install -r requirements.txt
+python app.py
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The Flask server starts on **http://localhost:5000**
 
-## Expanding the ESLint configuration
+### 2. Frontend (React + Vite)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+# from project root
+npm install
+npm run dev
+```
+
+Open **http://localhost:5173**
+
+---
+
+## API Keys (All Optional)
+
+The app works out-of-the-box with realistic mock data. Add keys for live threat feeds:
+
+| Service | Free Tier | Get Key At |
+|---|---|---|
+| **AbuseIPDB** | 1,000 req/day | https://www.abuseipdb.com/account/api |
+| **GreyNoise** | Community free | https://www.greynoise.io/viz/account |
+| **AlienVault OTX** | Unlimited free | https://otx.alienvault.com/api |
+
+Add keys to `.env`:
+```env
+ABUSEIPDB_KEY=your_key
+GREYNOISE_KEY=your_key
+OTX_KEY=your_key
+```
+
+---
+
+## GPS Spoofing Simulation
+
+The GPS module (`server/gps_spoof.py`) simulates 5 real-world spoofing scenarios:
+
+| Actor | Target | Device Type |
+|---|---|---|
+| Iran | Aircraft near Tehran Mehrabad Airport | ✈️ Aircraft |
+| Russia | Ships in Black Sea (near Crimea) | 🚢 Ship |
+| China | Vessels in South China Sea (Spratly Islands) | 🚢 Ship |
+| North Korea | South Korean border drones | 🛸 Drone |
+| Unknown | Civilian phones in Moscow | 📱 Phone |
+
+New events generate every **15 seconds** via APScheduler and are emitted over WebSocket.
+
+---
+
+## Adding Custom Threat Feeds
+
+Edit `server/feeds.py` — add a new function:
+
+```python
+def _poll_my_feed():
+    r = requests.get("https://my-threat-feed.example.com/api/iocs")
+    for item in r.json():
+        ip = item["ip"]
+        geo = _geolocate(ip)
+        if geo:
+            event = _make_event(geo, random.choice(_WESTERN_GEOS), "Malware")
+            _threat_cache.append(event)
+```
+
+Then call it inside `poll_all_feeds()`.
+
+---
+
+## Architecture
+
+```
+threat-map/
+├── server/          ← Flask backend
+│   ├── app.py       ← Main app, SocketIO, REST routes
+│   ├── feeds.py     ← API polling (Feodo, URLhaus, AbuseIPDB, OTX)
+│   ├── scraper.py   ← BeautifulSoup4 web scrapers
+│   ├── gps_spoof.py ← GPS spoofing event generator
+│   ├── scheduler.py ← APScheduler jobs
+│   └── requirements.txt
+└── src/             ← React frontend
+    ├── components/  ← Globe, TopBar, LeftPanel, RightPanel, etc.
+    ├── hooks/       ← useSocket, useLiveThreats
+    └── utils/       ← threatColors, geolocate
+```
